@@ -1,0 +1,15 @@
+name: Homework checks
+
+on:
+  push:
+    branches:
+      - master
+      - main
+      - dev
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: mahenzon/breakthrough-db-autotests/.github/workflows/check-homework.yaml@v1
