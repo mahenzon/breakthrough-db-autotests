@@ -80,20 +80,21 @@ uv run \
 
 ### Run checks on GitHub
 
-1. Copy [the student workflow](./templates/homework-checks.yaml) to
-   `.github/workflows/homework-checks.yaml` in your homework repository.
-2. Keep `pyproject.toml` and the `solutions` package in the repository root.
-3. Commit the workflow and push to `master` or `main` branch.
+The `tasks` starter folder already includes
+`.github/workflows/homework-checks.yaml`. Keep this hidden directory alongside
+`pyproject.toml` and the `solutions` package when copying `tasks`, then commit
+and push the project.
 
-The GitHub Actions run shows pytest output and a coverage summary. When coverage
-exists, the run also contains a `homework-coverage` HTML artifact for seven days.
-The workflow uses the latest validated checks in the compatible `v1` channel and
-does not require secrets.
+GitHub runs the checks on pushes to `master`, `main`, or `dev` and whenever a
+pull request is opened or updated. The run shows pytest output and a coverage
+summary. When coverage exists, it also contains a `homework-coverage` HTML
+artifact for seven days. The workflow uses the latest validated checks in the
+compatible `v1` channel and does not require secrets.
 
 #### Optional CI settings
 
 The defaults are Python `3.14`, uv `0.12.2`, and seven-day artifact retention.
-To change any of them, add only the desired values to the copied workflow:
+To change any of them, add only the desired values to the bundled workflow:
 
 ```yaml
 jobs:

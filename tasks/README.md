@@ -10,14 +10,15 @@ Run `uv sync` once to install the `solutions` package to make it discoverable by
 
 ## Run checks on GitHub
 
-1. Copy the
-   [homework workflow](https://github.com/mahenzon/breakthrough-db-autotests/blob/v1/templates/homework-checks.yaml)
-   to `.github/workflows/homework-checks.yaml` in your homework repository.
-2. Commit the workflow and push to `master`, `main`, or `dev`.
+This starter already includes `.github/workflows/homework-checks.yaml`. Keep the
+hidden `.github` directory when copying the project and commit it with the rest
+of your work. Delete the workflow if you do not want GitHub checks.
 
-GitHub will run the latest validated `v1` checks with PostgreSQL automatically.
-No secrets or other configuration are required. Open the Actions run to see test
-results, the coverage summary, and the downloadable HTML coverage report.
+GitHub will run the latest validated `v1` checks with PostgreSQL automatically
+on pushes to `master`, `main`, or `dev` and whenever a pull request is opened or
+updated. No secrets or other configuration are required. Open the Actions run
+to see test results, the coverage summary, and the downloadable HTML coverage
+report.
 
 The defaults are Python `3.14`, uv `0.12.2`, and seven-day artifact retention.
 To override them, add the desired values under the workflow's `check` job:
