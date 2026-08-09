@@ -18,7 +18,7 @@ http://web.mahenzon.ru/
 
 ```shell
 uv run \
-  --with "py-db-autotests@git+https://github.com/mahenzon/breakthrough-db-autotests.git" \
+  --with "py-db-autotests@git+https://github.com/mahenzon/breakthrough-db-autotests.git@v1" \
   pytest --pyargs testing
 ```
 
@@ -29,7 +29,7 @@ uv run \
 
 ```shell
 uv run \
-  --with "py-db-autotests@git+https://github.com/mahenzon/breakthrough-db-autotests.git" \
+  --with "py-db-autotests@git+https://github.com/mahenzon/breakthrough-db-autotests.git@v1" \
   pytest --pyargs testing \
     --cov=solutions \
     --cov-report=term-missing \
@@ -41,7 +41,7 @@ uv run \
 
 ```shell
 uv run \
-  --with "py-db-autotests@git+https://github.com/mahenzon/breakthrough-db-autotests.git" \
+  --with "py-db-autotests@git+https://github.com/mahenzon/breakthrough-db-autotests.git@v1" \
   pytest --pyargs testing -m sqlite
 ```
 
@@ -49,7 +49,7 @@ uv run \
 
 ```shell
 uv run \
-  --with "py-db-autotests@git+https://github.com/mahenzon/breakthrough-db-autotests.git" \
+  --with "py-db-autotests@git+https://github.com/mahenzon/breakthrough-db-autotests.git@v1" \
   pytest --pyargs testing -m sqlite \
     --cov=solutions \
     --cov-report=term-missing \
@@ -71,7 +71,7 @@ for example `export TEST_CONFIG__PG__PASSWORD=password`.
 
 ```shell
 uv run \
-  --with "py-db-autotests@git+https://github.com/mahenzon/breakthrough-db-autotests.git" \
+  --with "py-db-autotests@git+https://github.com/mahenzon/breakthrough-db-autotests.git@v1" \
   pytest --pyargs testing -vv -m psycopg \
     --cov=solutions \
     --cov-report=term-missing \
