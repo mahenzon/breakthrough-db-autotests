@@ -8,6 +8,18 @@ Edit code in homeworks files.
 
 Run `uv sync` once to install the `solutions` package to make it discoverable by pytest.
 
+## Run tests locally
+
+From the project root:
+
+```shell
+uv run \
+  --with "py-db-autotests@git+https://github.com/mahenzon/breakthrough-db-autotests.git@v1" \
+  pytest --pyargs -s -vv testing
+```
+
+PostgreSQL tests expect a local server on port `5432` with user `postgres` and password `password`.
+
 ## Run checks on GitHub
 
 This starter already includes `.github/workflows/homework-checks.yaml`. Keep the
@@ -15,7 +27,7 @@ hidden `.github` directory when copying the project and commit it with the rest
 of your work. Delete the workflow if you do not want GitHub checks.
 
 GitHub will run the latest validated `v1` checks with PostgreSQL automatically
-on pushes to `master`, `main`, or `dev` and whenever a pull request is opened or
+on pushes to `master` or `main` and whenever a pull request is opened or
 updated. No secrets or other configuration are required. Open the Actions run
 to see test results, the coverage summary, and the downloadable HTML coverage
 report.
