@@ -4,9 +4,6 @@ rev = "v6.0.0"
 
 [[repos.hooks]]
 id = "end-of-file-fixer"
-args = [
-    "--fix",
-]
 
 [[repos.hooks]]
 id = "trailing-whitespace"
