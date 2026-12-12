@@ -24,6 +24,10 @@ class HomeworkBlock:
     status: BlockStatus
 
     @property
+    def marker(self) -> str:
+        return self.identifier.split("_", maxsplit=2)[-1]
+
+    @property
     def is_unstarted(self) -> bool:
         return self.status in {BlockStatus.MISSING, BlockStatus.UNTOUCHED}
 

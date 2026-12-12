@@ -1,7 +1,8 @@
 [project]
 name = "py-db-autotests"
 version = "0.1.0"
-description = "Python Breakthrough autotests for Python + DB"
+description = "SQLite and PostgreSQL homework checks for Python Breakthrough"
+readme = "README.md"
 requires-python = ">=3.14"
 authors = [
     { name = "Suren Khorenyan" },
@@ -13,7 +14,7 @@ dependencies = [
     "psycopg[binary]>=3.3.4",
     "pydantic-settings>=2.14.1",
     "pytest>=9.0.3",
-    "pytest-cov>=7.1.0",
+    "pytest-cov>=7.1.0,<8",
 ]
 
 [project.urls]
@@ -24,17 +25,10 @@ Repository = "https://github.com/mahenzon/breakthrough-db-autotests.git"
 py_db_autotests = "testing.pytest_plugin"
 
 [tool.pytest.ini_options]
+homework_root = "tasks"
+pythonpath = ["tasks"]
 testpaths = [
     "testing",
-]
-markers = [
-    "sqlite",
-    "psycopg",
-]
-addopts = [
-    "--cov=solutions",
-    "--cov-report=term-missing",
-    "--cov-report=html",
 ]
 
 [tool.coverage.run]
