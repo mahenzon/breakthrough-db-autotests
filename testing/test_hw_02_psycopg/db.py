@@ -1,12 +1,7 @@
 import re
-from typing import TYPE_CHECKING
 
 import psycopg
 from psycopg import sql as pg_sql
-from psycopg.conninfo import make_conninfo
-
-if TYPE_CHECKING:
-    from testing.settings import Settings
 
 
 def validate_database_for_tests_name(database_name: str) -> None:
@@ -21,28 +16,6 @@ def validate_database_for_tests_name(database_name: str) -> None:
         raise ValueError(
             msg,
         )
-
-
-def make_admin_conninfo(settings: Settings) -> str:
-    return make_conninfo(
-        host=settings.pg.host,
-        port=settings.pg.port,
-        user=settings.pg.user,
-        password=settings.pg.password.get_secret_value(),
-        dbname=settings.pg.admin_db,
-    )
-
-
-def make_conninfo_for_tests(settings: Settings) -> str:
-    validate_database_for_tests_name(settings.pg.testing_db)
-
-    return make_conninfo(
-        host=settings.pg.host,
-        port=settings.pg.port,
-        user=settings.pg.user,
-        password=settings.pg.password.get_secret_value(),
-        dbname=settings.pg.testing_db,
-    )
 
 
 def database_exists(
@@ -84,15 +57,11 @@ def ensure_database_exists(
         create_database(admin_conn, database_name)
 
 
-def reset_public_schema(conn: psycopg.Connection) -> None:
-    conn.execute("drop schema if exists public cascade")
-    conn.execute("create schema public")
-    conn.execute("grant usage, create on schema public to public")
-
-
 def create_recipe_tables(conn: psycopg.Connection) -> None:
+    # Each test owns a connection. Keep its table across commits until disconnect.
+    conn.execute("set search_path to pg_temp")
     conn.execute("""
-        create table recipes (
+        create temporary table recipes (
             id serial primary key,
             title text not null,
             category text not null,

@@ -10,19 +10,7 @@ from testing.settings import settings
 from testing.test_hw_02_psycopg import dto
 from testing.test_hw_02_psycopg.db import create_recipe_tables
 from testing.test_hw_02_psycopg.db import ensure_database_exists
-from testing.test_hw_02_psycopg.db import make_admin_conninfo
-from testing.test_hw_02_psycopg.db import make_conninfo_for_tests
-from testing.test_hw_02_psycopg.db import reset_public_schema
 from testing.test_hw_02_psycopg.db import validate_database_for_tests_name
-
-how_to_pg = """\
-No running Postgres found.
-Run in with credentials 'postgres' for db, user, pass. Port 5432.
-Or override values for test using env vars, example:
-`export TEST_CONFIG__PG__PASSWORD=password`
-For more check settings in source.
-"""
-
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -34,55 +22,45 @@ def fake() -> Faker:
     return Faker()
 
 
-@pytest.fixture(scope="session")
-def database_for_tests_name() -> str:
-    validate_database_for_tests_name(settings.pg.testing_db)
-    return settings.pg.testing_db
-
-
-@pytest.fixture(scope="session")
-def admin_conninfo() -> str:
-    return make_admin_conninfo(settings)
-
-
-@pytest.fixture(scope="session")
-def conninfo_for_tests() -> str:
-    return make_conninfo_for_tests(settings)
-
-
-@pytest.fixture(scope="session")
-def admin_conn(admin_conninfo: str) -> Generator[psycopg.Connection]:
+def connect(database: str, *, autocommit: bool = False) -> psycopg.Connection:
+    pg = settings.pg
     try:
-        with psycopg.connect(admin_conninfo, autocommit=True) as conn:
-            yield conn
-    except psycopg.OperationalError as exc:
-        if exc.args and "connection failed" in exc.args[0]:
-            pytest.fail(how_to_pg)
-        else:
-            raise
+        return psycopg.connect(
+            host=pg.host,
+            port=pg.port,
+            user=pg.user,
+            password=pg.password.get_secret_value(),
+            dbname=database,
+            connect_timeout=5,
+            autocommit=autocommit,
+        )
+    except psycopg.OperationalError:
+        pytest.fail(
+            f"Could not connect to PostgreSQL at {pg.host}:{pg.port} "
+            f"(database {database!r}, user {pg.user!r}). "
+            "Check that PostgreSQL is running and verify your TEST_CONFIG__PG__ "
+            "settings, including TEST_CONFIG__PG__PASSWORD.",
+            pytrace=False,
+        )
 
 
 @pytest.fixture(scope="session")
-def database_for_tests(
-    admin_conn: psycopg.Connection,
-    database_for_tests_name: str,
-) -> str:
-    ensure_database_exists(admin_conn, database_for_tests_name)
-    return database_for_tests_name
+def database_for_tests() -> str:
+    database = settings.pg.testing_db
+    validate_database_for_tests_name(database)
+    with connect(settings.pg.admin_db, autocommit=True) as admin_conn:
+        ensure_database_exists(admin_conn, database)
+    return database
 
 
 @pytest.fixture
-def conn(
-    database_for_tests: str,  # noqa: ARG001
-    conninfo_for_tests: str,
-) -> Generator[psycopg.Connection]:
-    with psycopg.connect(conninfo_for_tests) as connection:
+def conn(database_for_tests: str) -> Generator[psycopg.Connection]:
+    with connect(database_for_tests) as connection:
         yield connection
 
 
 @pytest.fixture
 def empty_db(conn: psycopg.Connection) -> None:
-    reset_public_schema(conn)
     create_recipe_tables(conn)
     conn.commit()
 
@@ -223,6 +201,5 @@ def recipes_with_meta_key(
 
 
 def assert_recipes_table_exists(conn: psycopg.Connection) -> None:
-    table_exists = conn.execute("select to_regclass('public.recipes')").fetchone()[0]
-
-    assert table_exists == "recipes"
+    row = conn.execute("select to_regclass('pg_temp.recipes') is not null").fetchone()
+    assert row[0]

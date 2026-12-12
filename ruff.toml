@@ -78,6 +78,7 @@ select = [
 ]
 
 ignore = [
+    "COM812", # Leave trailing commas to the formatter.
     "RUF002",
     "RUF003",
     "TD002",
@@ -87,6 +88,9 @@ ignore = [
 
 [lint.per-file-ignores]
 "testing/**.py" = [
+    "S101",
+]
+"tests/**.py" = [
     "S101",
 ]
 "tasks/solutions/hw_01_sqlite.py" = [
