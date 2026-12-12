@@ -1,9 +1,18 @@
 [project]
 name = "db-homeworks-solutions"
 version = "0.1.0"
-description = "Add your description here"
+description = "Python Breakthrough database homework solutions"
 requires-python = ">=3.14"
 dependencies = []
+
+[dependency-groups]
+dev = [
+    "py-db-autotests @ git+https://github.com/mahenzon/breakthrough-db-autotests.git@v1",
+]
+
+[tool.pytest.ini_options]
+addopts = ["--pyargs"]
+testpaths = ["testing"]
 
 [build-system]
 requires = ["hatchling"]

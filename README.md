@@ -1,112 +1,86 @@
-# Python autotests for db lessons
+# Python Breakthrough database homework
 
-Landing:
+Practice SQL with Python 3.14 and check your solutions locally or on GitHub.
+The [course](https://web.mahenzon.ru/) covers SQLite and PostgreSQL with
+psycopg. Each starter file contains the assignment and function signatures.
 
-http://web.mahenzon.ru/
+## Start here
 
+For your own homework repository, **copy the [tasks](tasks/) folder**
+and open the copy as your project. Include the tracked hidden files and
+leave out any local virtual environments or credentials.
+Follow the [standalone setup](tasks/README.md). It installs the released
+`v1` checker.
 
-## How To
+To try the exercises or work on the checker in this checkout, open the repository
+root. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run
 
-### Write code
-
-[Clone and prepare package](./tasks/README.md)
-
-### Run tests
-
-
-**Minimal run:**
-
-```shell
-uv run \
-  --with "py-db-autotests@git+https://github.com/mahenzon/breakthrough-db-autotests.git@v1" \
-  pytest --pyargs testing
+```sh
+uv sync --locked
+uv run python -m pytest --pyargs testing -m sqlite
 ```
 
-#### Recipes
+This uses the local checker and creates a Python 3.14 environment in `.venv`.
+SQLite needs no server. Start by implementing `create_tables` in
+[hw_01_sqlite.py](tasks/solutions/hw_01_sqlite.py), then rerun the command.
+An untouched starter reports `No homework started` and exits successfully.
+Implementing one function enables the entire assignment, so failures in
+unfinished functions are expected.
 
-**With coverage:**
+## Run or debug in your IDE
 
+After syncing, use the interpreter from the `.venv` in the folder you opened.
+The shared profiles are **All homework**, **SQLite homework**, and
+**PostgreSQL homework**. The full checkout also has **Checker tests** for
+the checker's own regression suite.
 
-```shell
-uv run \
-  --with "py-db-autotests@git+https://github.com/mahenzon/breakthrough-db-autotests.git@v1" \
-  pytest --pyargs testing \
-    --cov=solutions \
-    --cov-report=term-missing \
-    --cov-report=html
+- **VS Code** — Install the recommended Python and Python Debugger extensions.
+  Run `Python: Select Interpreter`, choose `.venv`, then pick a profile in
+  **Run and Debug** and press **F5**.
+- **PyCharm** — Under **Settings → Python Interpreter**, select the existing
+  `.venv` environment. Choose a shared profile in the run menu and click
+  **Run** or **Debug**.
+
+## Run from the terminal
+
+Run these commands from the same directory where you ran `uv sync`.
+
+```sh
+uv run python -m pytest --pyargs testing -vv
+uv run python -m pytest --pyargs testing -vv -m sqlite
+uv run python -m pytest --pyargs testing -vv -m psycopg
 ```
 
+For [hw_02_psycopg.py](tasks/solutions/hw_02_psycopg.py), first follow the
+[PostgreSQL setup](tasks/README.md#postgresql). Use a disposable local server.
 
-**For SQLite only:**
+To see missing lines and generate an HTML report, run
 
-```shell
-uv run \
-  --with "py-db-autotests@git+https://github.com/mahenzon/breakthrough-db-autotests.git@v1" \
-  pytest --pyargs testing -m sqlite
+```sh
+uv run python -m pytest --pyargs testing --cov=solutions --cov-branch --cov-report=term-missing --cov-report=html
 ```
 
-**For SQLite + coverage:**
+Open `htmlcov/index.html`. Coverage counts started assignments only. Add
+`-m sqlite` or `-m psycopg` to measure a single assignment.
 
-```shell
-uv run \
-  --with "py-db-autotests@git+https://github.com/mahenzon/breakthrough-db-autotests.git@v1" \
-  pytest --pyargs testing -m sqlite \
-    --cov=solutions \
-    --cov-report=term-missing \
-    --cov-report=html
+## Working on the checker
+
+The [checker workflow](.github/workflows/checker.yaml) runs lint, formatting,
+regression tests and a starter smoke test on pull requests and pushes to
+`master`. Run the same local checks after `uv sync --locked`.
+
+```sh
+uv run ruff check
+uv run ruff format --check
+uv run python -m pytest tests
 ```
 
-**For Postgres + coverage:**
+Set `RUN_POSTGRES_TESTS=1` to include the connection-isolation test on a
+disposable PostgreSQL server. The remaining regression tests run without one.
 
-Run Postgres with db name, username, password being `postgres`.
-Or set your values for tests using env vars,
-for example `export TEST_CONFIG__PG__PASSWORD=password`.
-
-
-> [!TIP]
-> Note that marker is `psycopg` - we check your experience with this lib.
->
-> And running with `-vv` will show you more detailed errors.
-
-
-```shell
-uv run \
-  --with "py-db-autotests@git+https://github.com/mahenzon/breakthrough-db-autotests.git@v1" \
-  pytest --pyargs testing -vv -m psycopg \
-    --cov=solutions \
-    --cov-report=term-missing \
-    --cov-report=html
-```
-
-### Run checks on GitHub
-
-The `tasks` starter folder already includes
-`.github/workflows/homework-checks.yaml`. Keep this hidden directory alongside
-`pyproject.toml` and the `solutions` package when copying `tasks`, then commit
-and push the project.
-
-GitHub runs the checks on pushes to `master`, `main`, or `dev` and whenever a
-pull request is opened or updated. The run shows pytest output and a coverage
-summary. When coverage exists, it also contains a `homework-coverage` HTML
-artifact for seven days. The workflow uses the latest validated checks in the
-compatible `v1` channel and does not require secrets.
-
-#### Optional CI settings
-
-The defaults are Python `3.14`, uv `0.12.2`, and seven-day artifact retention.
-To change any of them, add only the desired values to the bundled workflow:
-
-```yaml
-jobs:
-  check:
-    uses: mahenzon/breakthrough-db-autotests/.github/workflows/check-homework.yaml@v1
-    with:
-      python-version: "3.14"
-      uv-version: "0.12.2"
-      artifact-retention-days: 14
-```
-
-The central reusable workflow lives in
-`.github/workflows/check-homework.yaml` because GitHub requires reusable
-workflows there. It only accepts `workflow_call`, so it does not run in this
-repository unless another workflow calls it.
+The [student workflow](tasks/.github/workflows/homework-checks.yaml) calls
+[check-homework.yaml](.github/workflows/check-homework.yaml) at `v1`. See
+[GitHub checks](tasks/README.md#github-checks) for triggers, reports and
+version overrides. A push to `master` alone does not update the checker
+students receive. Release a tested commit on the `v1` channel and verify it
+from a fresh copy of the starter.
